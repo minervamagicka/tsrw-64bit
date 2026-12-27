@@ -640,25 +640,25 @@ namespace TSRWCASExtensions
             slotCombo.Size = new Size(428, 24);
             SlotOption[] slots = new SlotOption[]
             {
-                new SlotOption("★ NoseRing (0x0A / 10) — Facial Piercing Slot [Accessory]", CASP.ClothingType.NoseRing, CASP.Type.Accessories),
-                new SlotOption("★ Mascara (0x1A / 26) — 3D Eyelashes [Accessory TypeFlags]", CASP.ClothingType.Mascara, CASP.Type.Accessories),
-                new SlotOption("★ Mascara (0x1A / 26) — 2D Makeup Overlay [Face TypeFlags]", CASP.ClothingType.Mascara, CASP.Type.Face),
-                new SlotOption("★ Scalp (0x02 / 2) — 3D Wig / Haircap [Accessory TypeFlags]", CASP.ClothingType.Scalp, CASP.Type.Accessories),
-                new SlotOption("★ Scalp (0x02 / 2) — 2D Hairbase Overlay [Face TypeFlags]", CASP.ClothingType.Scalp, CASP.Type.Face),
-                new SlotOption("★ Face (0x03 / 3) — Custom Head Mesh / Face Overlay [Face]", CASP.ClothingType.Face, CASP.Type.Face),
-                new SlotOption("★ WeddingRing (0x0F / 15) — Engagement / 2nd Ring Slot", CASP.ClothingType.WeddingRing, CASP.Type.Accessories),
-                new SlotOption("★ LeftGarter (0x24 / 36) — Extra Accessory Slot A", CASP.ClothingType.LeftGarter, CASP.Type.Accessories),
-                new SlotOption("★ RightGarter (0x25 / 37) — Extra Accessory Slot B", CASP.ClothingType.RightGarter, CASP.Type.Accessories),
-                new SlotOption("★ PetBlanket (0x39 / 57) — Dog / Cat / Horse Blanket & Coat", CASP.ClothingType.PetBlanket, CASP.Type.Accessories),
-                new SlotOption("★ PetBreastCollar (0x3A / 58) — Dog / Cat / Horse Harness", CASP.ClothingType.PetBreastCollar, CASP.Type.Accessories),
-                new SlotOption("★ PetBody (0x2F / 47) — Dog / Cat / Horse Body Mesh", CASP.ClothingType.PetBody, CASP.Type.Body),
-                new SlotOption("Glasses (0x0C / 12) — Eyewear & Accessory Hats", CASP.ClothingType.Glasses, CASP.Type.Accessories),
-                new SlotOption("Earrings (0x0B / 11) — Paired Earrings", CASP.ClothingType.Earrings, CASP.Type.Accessories),
-                new SlotOption("LeftEarring (0x1E / 30) — Single Left Ear", CASP.ClothingType.LeftEarring, CASP.Type.Accessories),
-                new SlotOption("RightEarring (0x1F / 31) — Single Right Ear", CASP.ClothingType.RightEarring, CASP.Type.Accessories),
-                new SlotOption("Necklace (0x09 / 9) — Necklace", CASP.ClothingType.Necklace, CASP.Type.Accessories),
-                new SlotOption("Dental (0x23 / 35) — Teeth / Fangs", CASP.ClothingType.Dental, CASP.Type.Accessories),
-                new SlotOption("BirthMark (0x26 / 38) — BirthMark", CASP.ClothingType.BirthMark, CASP.Type.Accessories)
+                new SlotOption("★ NoseRing (0x0A / 10) [Accessory]", CASP.ClothingType.NoseRing, CASP.Type.Accessories),
+                new SlotOption("★ Mascara (3D) (0x1A / 26) [Accessory TypeFlags]", CASP.ClothingType.Mascara, CASP.Type.Accessories),
+                new SlotOption("★ Mascara (2D) (0x1A / 26) [Face TypeFlags]", CASP.ClothingType.Mascara, CASP.Type.Face),
+                new SlotOption("★ Scalp (3D) (0x02 / 2) [Accessory TypeFlags]", CASP.ClothingType.Scalp, CASP.Type.Accessories),
+                new SlotOption("★ Scalp (2D) (0x02 / 2) [Face TypeFlags]", CASP.ClothingType.Scalp, CASP.Type.Face),
+                new SlotOption("★ Face (3D/2D) (0x03 / 3) [Face]", CASP.ClothingType.Face, CASP.Type.Face),
+                new SlotOption("★ WeddingRing (0x0F / 15)", CASP.ClothingType.WeddingRing, CASP.Type.Accessories),
+                new SlotOption("★ LeftGarter (0x24 / 36)", CASP.ClothingType.LeftGarter, CASP.Type.Accessories),
+                new SlotOption("★ RightGarter (0x25 / 37)", CASP.ClothingType.RightGarter, CASP.Type.Accessories),
+                new SlotOption("★ PetBlanket (0x39 / 57)", CASP.ClothingType.PetBlanket, CASP.Type.Accessories),
+                new SlotOption("★ PetBreastCollar (0x3A / 58)", CASP.ClothingType.PetBreastCollar, CASP.Type.Accessories),
+                new SlotOption("★ PetBody (0x2F / 47)", CASP.ClothingType.PetBody, CASP.Type.Body),
+                new SlotOption("Glasses (0x0C / 12)", CASP.ClothingType.Glasses, CASP.Type.Accessories),
+                new SlotOption("Earrings (0x0B / 11)", CASP.ClothingType.Earrings, CASP.Type.Accessories),
+                new SlotOption("LeftEarring (0x1E / 30)", CASP.ClothingType.LeftEarring, CASP.Type.Accessories),
+                new SlotOption("RightEarring (0x1F / 31)", CASP.ClothingType.RightEarring, CASP.Type.Accessories),
+                new SlotOption("Necklace (0x09 / 9)", CASP.ClothingType.Necklace, CASP.Type.Accessories),
+                new SlotOption("Dental (0x23 / 35)", CASP.ClothingType.Dental, CASP.Type.Accessories),
+                new SlotOption("BirthMark (0x26 / 38)", CASP.ClothingType.BirthMark, CASP.Type.Accessories)
             };
             slotCombo.Items.AddRange(slots);
             slotCombo.SelectedIndex = 0;
@@ -685,7 +685,7 @@ namespace TSRWCASExtensions
             SpeciesOption[] spOpts = new SpeciesOption[]
             {
                 new SpeciesOption("Human (0x0100)", 0x0100u),
-                new SpeciesOption("Dog — Large (0x0400)", 0x0400u),
+                new SpeciesOption("Large Dog (0x0400)", 0x0400u),
                 new SpeciesOption("Little Dog (0x0500)", 0x0500u),
                 new SpeciesOption("Cat (0x0300)", 0x0300u),
                 new SpeciesOption("Horse (0x0200)", 0x0200u)
@@ -711,10 +711,10 @@ namespace TSRWCASExtensions
             boneCombo.Enabled = false;
             BoneOption[] bones = new BoneOption[]
             {
-                new BoneOption("b__LeftNostril__   (Left Nostril Piercing — tracks CAS nose sliders)", "b__LeftNostril__", null),
-                new BoneOption("b__RightNostril__  (Right Nostril Piercing — tracks CAS nose sliders)", "b__RightNostril__", null),
-                new BoneOption("b__NoseTip__       (Septum / Nose Tip — tracks CAS nose sliders)", "b__NoseTip__", null),
-                new BoneOption("b__NoseBridge__    (Nose Bridge Piercing — tracks CAS nose sliders)", "b__NoseBridge__", null),
+                new BoneOption("b__LeftNostril__   (Left Nostril Piercing)", "b__LeftNostril__", null),
+                new BoneOption("b__RightNostril__  (Right Nostril Piercing)", "b__RightNostril__", null),
+                new BoneOption("b__NoseTip__       (Septum / Nose Tip)", "b__NoseTip__", null),
+                new BoneOption("b__NoseBridge__    (Nose Bridge Piercing)", "b__NoseBridge__", null),
                 new BoneOption("Auto Split Upper Eyelids (X>=0 -> b__LeftUpLid__, X<0 -> b__RightUpLid__)", "b__LeftUpLid__", "b__RightUpLid__"),
                 new BoneOption("Auto Split Lower Eyelids (X>=0 -> b__LeftLoLid__, X<0 -> b__RightLoLid__)", "b__LeftLoLid__", "b__RightLoLid__"),
                 new BoneOption("b__LeftOutBrow__   (Left Outer Eyebrow Piercing)", "b__LeftOutBrow__", null),
@@ -723,7 +723,7 @@ namespace TSRWCASExtensions
                 new BoneOption("b__LeftLoLip__     (Left Lower Lip / Snakebite Piercing)", "b__LeftLoLip__", null),
                 new BoneOption("b__RightLoLip__    (Right Lower Lip / Snakebite Piercing)", "b__RightLoLip__", null),
                 new BoneOption("b__UpLip__         (Medusa / Upper Lip Piercing)", "b__UpLip__", null),
-                new BoneOption("b__Hat_grip__      (0x4952E727 — Accessory Hat + HatChop.asi + aWT Sliders)", "b__Hat_grip__", null),
+                new BoneOption("b__Hat_grip__      (0x4952E727 — aWT Sliders)", "b__Hat_grip__", null),
                 new BoneOption("b__Glasses__       (0x12EDC5C3 — Glasses Bone)", "b__Glasses__", null),
                 new BoneOption("b__HeadNew__       (0x6E191ACB — Static Head Bone)", "b__HeadNew__", null)
             };
