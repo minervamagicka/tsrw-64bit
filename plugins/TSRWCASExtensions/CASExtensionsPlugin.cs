@@ -18,6 +18,7 @@ namespace TSRWCASExtensions
         private const string SlotTreeRootName = "mmCasExtSlotRoot";
 
         private Timer _uiTimer;
+        private bool _mainFormLodHooked;
         private readonly Dictionary<IntPtr, bool> _hookedWizardForms = new Dictionary<IntPtr, bool>();
 
         public override string Name
@@ -69,12 +70,99 @@ namespace TSRWCASExtensions
         {
             try
             {
+                EnsureMainFormLodHook();
                 TryInjectProjectTabButton();
                 TryHookNewProjectForms();
             }
             catch
             {
             }
+        }
+
+        private void EnsureMainFormLodHook()
+        {
+            if (_mainFormLodHooked || Workshop == null) return;
+            Form mainForm = Workshop.GetParentForm();
+            if (mainForm == null || mainForm.IsDisposed) return;
+
+            _mainFormLodHooked = true;
+            mainForm.TextChanged += delegate
+            {
+                try
+                {
+                    PreSyncMainFormLodForIncomingProject(mainForm);
+                }
+                catch
+                {
+                }
+            };
+        }
+
+        private void PreSyncMainFormLodForIncomingProject(Form mainForm)
+        {
+            if (Workshop == null || mainForm == null) return;
+            if (Workshop.GetCurrentProjectModel() != null) return;
+
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            FieldInfo[] fields = mainForm.GetType().GetFields(flags);
+
+            IWorkshopProject incomingProj = null;
+            FieldInfo lodField = null;
+            for (int i = 0; i < fields.Length; i++)
+            {
+                Type ft = fields[i].FieldType;
+                if (incomingProj == null && typeof(IWorkshopProject).IsAssignableFrom(ft))
+                {
+                    incomingProj = fields[i].GetValue(mainForm) as IWorkshopProject;
+                }
+                else if (lodField == null && ft == typeof(Lod))
+                {
+                    lodField = fields[i];
+                }
+            }
+
+            if (incomingProj == null || lodField == null) return;
+            DBPF pkg = incomingProj.CurrentPackage as DBPF;
+            if (pkg == null) return;
+
+            List<ResKey> vpxyKeys = pkg.SearchEntries(new ResKey(DBPFType.VPXY));
+            if (vpxyKeys == null || vpxyKeys.Count == 0) return;
+
+            bool has0 = false, has1 = false, has2 = false, has3 = false;
+            for (int k = 0; k < vpxyKeys.Count; k++)
+            {
+                VisualProxy vp = pkg.GetEntry(vpxyKeys[k]) as VisualProxy;
+                if (vp == null || vp.Entries == null) continue;
+                for (int e = 0; e < vp.Entries.Count; e++)
+                {
+                    VPXY ve = vp.Entries[e] as VPXY;
+                    if (ve == null || ve.entries == null) continue;
+                    for (int m = 0; m < ve.entries.Count; m++)
+                    {
+                        VPXY.VPXEntryEntry ee = ve.entries[m];
+                        if (ee == null || ee.type != 0) continue;
+                        if (ee.msIndex == 0) has0 = true;
+                        else if (ee.msIndex == 1) has1 = true;
+                        else if (ee.msIndex == 2) has2 = true;
+                        else has3 = true;
+                    }
+                }
+            }
+
+            Lod targetLod = has0 ? Lod.UltraHigh : (has1 ? Lod.High : (has2 ? Lod.Medium : (has3 ? Lod.Low : Lod.High)));
+            Lod curLod = (Lod)lodField.GetValue(mainForm);
+            if (curLod == targetLod) return;
+
+            lodField.SetValue(mainForm, targetLod);
+
+            CheckBox vh = FindControlByName(mainForm, "veryHighLod") as CheckBox;
+            CheckBox hi = FindControlByName(mainForm, "highLod") as CheckBox;
+            CheckBox md = FindControlByName(mainForm, "mediumLod") as CheckBox;
+            CheckBox lo = FindControlByName(mainForm, "lowLod") as CheckBox;
+            if (vh != null) vh.Checked = targetLod == Lod.UltraHigh;
+            if (hi != null) hi.Checked = targetLod == Lod.High;
+            if (md != null) md.Checked = targetLod == Lod.Medium;
+            if (lo != null) lo.Checked = targetLod == Lod.Low;
         }
 
         private void TryInjectProjectTabButton()
@@ -216,12 +304,40 @@ namespace TSRWCASExtensions
 
                 TreeNode extPets = new TreeNode("★ Pet Slots");
                 extPets.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u, 0x34u }, 0u, 0u, 0);
-                AddFilterNode(extPets, "★ Dog Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x400u, 0);
-                AddFilterNode(extPets, "★ Dog BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x400u, 0);
-                AddFilterNode(extPets, "★ Dog PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x400u, 0);
-                AddFilterNode(extPets, "★ Little Dog Blanket / Body (0x39 / 0x3A / 0x2F)", new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0x500u, 0);
-                AddFilterNode(extPets, "★ Cat Blanket / Body (0x39 / 0x3A / 0x2F)", new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0x300u, 0);
-                AddFilterNode(extPets, "Horse Blanket / BreastCollar / Bridle / Saddle", new uint[] { 0x39u, 0x3Au, 0x33u, 0x34u }, 0u, 0x200u, 0);
+
+                TreeNode petDog = new TreeNode("★ Large Dog Slots");
+                petDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x400u, 0);
+                AddFilterNode(petDog, "★ Large Dog Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x400u, 0);
+                AddFilterNode(petDog, "★ Large Dog BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x400u, 0);
+                AddFilterNode(petDog, "★ Large Dog PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x400u, 0);
+                AddFilterNode(petDog, "Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x400u, 0);
+                extPets.Nodes.Add(petDog);
+
+                TreeNode petLittleDog = new TreeNode("★ Little Dog Slots");
+                petLittleDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x500u, 0);
+                AddFilterNode(petLittleDog, "★ Little Dog Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x500u, 0);
+                AddFilterNode(petLittleDog, "★ Little Dog BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x500u, 0);
+                AddFilterNode(petLittleDog, "★ Little Dog PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x500u, 0);
+                AddFilterNode(petLittleDog, "Little Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x500u, 0);
+                extPets.Nodes.Add(petLittleDog);
+
+                TreeNode petCat = new TreeNode("★ Cat Slots");
+                petCat.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x300u, 0);
+                AddFilterNode(petCat, "★ Cat Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x300u, 0);
+                AddFilterNode(petCat, "★ Cat BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x300u, 0);
+                AddFilterNode(petCat, "★ Cat PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x300u, 0);
+                AddFilterNode(petCat, "Cat Collar (0x33)", new uint[] { 0x33u }, 0u, 0x300u, 0);
+                extPets.Nodes.Add(petCat);
+
+                TreeNode petHorse = new TreeNode("★ Horse Slots");
+                petHorse.Tag = new WizardSlotFilter(new uint[] { 0x2Fu, 0x39u, 0x3Au, 0x33u, 0x34u }, 0u, 0x200u, 0);
+                AddFilterNode(petHorse, "★ Horse PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x200u, 0);
+                AddFilterNode(petHorse, "Horse Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x200u, 0);
+                AddFilterNode(petHorse, "Horse BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x200u, 0);
+                AddFilterNode(petHorse, "Horse Bridle / Halter (0x33)", new uint[] { 0x33u }, 0u, 0x200u, 0);
+                AddFilterNode(petHorse, "Horse Saddle (0x34)", new uint[] { 0x34u }, 0u, 0x200u, 0);
+                extPets.Nodes.Add(petHorse);
+
                 root.Nodes.Add(extPets);
 
                 TreeNode stdHuman = new TreeNode("Vanilla Accessory Slots");
@@ -301,6 +417,10 @@ namespace TSRWCASExtensions
             string name = item.str1 ?? "";
             if (name.IndexOf("2D", StringComparison.OrdinalIgnoreCase) >= 0) return false;
             if (name.IndexOf("3D", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (item.clothingType == 0x39u && (item.ageFlags & 0xCF00u) == 0x200u && !name.StartsWith("ext_", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
             if ((item.typeFlags & 0x1Bu) != 0) return true;
             if (item.clothingType == 0x03u) return true;
             return false;
@@ -319,7 +439,23 @@ namespace TSRWCASExtensions
             CASP amFaceRaw = FindCasp(caspList, "amFace");
             CASP afScalpRaw = FindCasp(caspList, "afScalp");
             CASP amScalpRaw = FindCasp(caspList, "amScalp");
-            CASP petDonor = FindCasp(caspList, "ahHorseBlanket") ?? FindFirstPetAccessory(caspList) ?? maleStud;
+
+            CASP fallbackPet = FindFirstPetAccessory(caspList) ?? maleStud;
+            CASP dogCollarDonor = FindCasp(caspList, "adCollar") ?? fallbackPet;
+            CASP dogBodyDonor = FindCasp(caspList, "adBody") ?? dogCollarDonor;
+            CASP littleDogCollarDonor = FindCasp(caspList, "alCollar") ?? dogCollarDonor;
+            CASP littleDogBodyDonor = FindCasp(caspList, "alBody") ?? littleDogCollarDonor;
+            CASP catCollarDonor = FindCasp(caspList, "acCollar") ?? fallbackPet;
+            CASP catBodyDonor = FindCasp(caspList, "acBody") ?? catCollarDonor;
+
+            CASP horseSaddleEnglish = FindCasp(caspList, "ahSaddleEnglishRiding") ?? FindFirstBySlot(caspList, 0x08u, 0x34u) ?? fallbackPet;
+            CASP horseSaddleWestern = FindCasp(caspList, "ahSaddleWesternHorseBase") ?? FindCasp(caspList, "ahSaddleWesternV2") ?? horseSaddleEnglish;
+            CASP horseBridleEnglish = FindCasp(caspList, "ahBridle") ?? FindCasp(caspList, "ahBridleShow") ?? horseSaddleEnglish;
+            CASP horseBridleWestern = FindCasp(caspList, "ahBridleWestern") ?? horseBridleEnglish;
+            CASP foalHalter = FindCasp(caspList, "chFoalHalter");
+            CASP horseBreastCollar = FindCasp(caspList, "ahBreastCollaredStandard") ?? horseSaddleEnglish;
+            CASP horseBlanket2D = FindCasp(caspList, "ahBodyBlanket") ?? FindCasp(caspList, "ahBodySquarePad");
+            CASP horseBodyDonor = FindCasp(caspList, "ahBody") ?? horseSaddleEnglish;
 
             List<CASP> injected = new List<CASP>();
 
@@ -354,17 +490,30 @@ namespace TSRWCASExtensions
             AddClone(injected, maleStud, "ext_afAccessoryEarringLt_Template", 0x1Eu, 0x10u, 0x00002178u);
             AddClone(injected, maleStud, "ext_afAccessoryEarringRt_Template", 0x1Fu, 0x10u, 0x00002178u);
 
-            AddClone(injected, petDonor, "ext_adDogBlanket_Template", 0x39u, 0x10u, 0x00003060u | 0x0400u);
-            AddClone(injected, petDonor, "ext_adDogBreastCollar_Template", 0x3Au, 0x10u, 0x00003060u | 0x0400u);
-            AddClone(injected, petDonor, "ext_adDogPetBody_Template", 0x2Fu, 0x10u, 0x00003060u | 0x0400u);
+            AddClone(injected, dogCollarDonor, "ext_adDogBlanket_3DTemplate", 0x39u, 0x08u, 0x00003060u | 0x0400u);
+            AddClone(injected, dogCollarDonor, "ext_adDogBreastCollar_3DTemplate", 0x3Au, 0x08u, 0x00003060u | 0x0400u);
+            AddClone(injected, dogBodyDonor, "ext_adDogPetBody_3DTemplate", 0x2Fu, 0x08u, 0x00003060u | 0x0400u);
+            AddClone(injected, dogCollarDonor, "ext_adDogCollar_3DTemplate", 0x33u, 0x08u, 0x00003060u | 0x0400u);
 
-            AddClone(injected, petDonor, "ext_alLittleDogBlanket_Template", 0x39u, 0x10u, 0x00003060u | 0x0500u);
-            AddClone(injected, petDonor, "ext_alLittleDogBreastCollar_Template", 0x3Au, 0x10u, 0x00003060u | 0x0500u);
-            AddClone(injected, petDonor, "ext_alLittleDogPetBody_Template", 0x2Fu, 0x10u, 0x00003060u | 0x0500u);
+            AddClone(injected, littleDogCollarDonor, "ext_alLittleDogBlanket_3DTemplate", 0x39u, 0x08u, 0x00003060u | 0x0500u);
+            AddClone(injected, littleDogCollarDonor, "ext_alLittleDogBreastCollar_3DTemplate", 0x3Au, 0x08u, 0x00003060u | 0x0500u);
+            AddClone(injected, littleDogBodyDonor, "ext_alLittleDogPetBody_3DTemplate", 0x2Fu, 0x08u, 0x00003060u | 0x0500u);
+            AddClone(injected, littleDogCollarDonor, "ext_alLittleDogCollar_3DTemplate", 0x33u, 0x08u, 0x00003060u | 0x0500u);
 
-            AddClone(injected, petDonor, "ext_acCatBlanket_Template", 0x39u, 0x10u, 0x00003060u | 0x0300u);
-            AddClone(injected, petDonor, "ext_acCatBreastCollar_Template", 0x3Au, 0x10u, 0x00003060u | 0x0300u);
-            AddClone(injected, petDonor, "ext_acCatPetBody_Template", 0x2Fu, 0x10u, 0x00003060u | 0x0300u);
+            AddClone(injected, catCollarDonor, "ext_acCatBlanket_3DTemplate", 0x39u, 0x08u, 0x00003060u | 0x0300u);
+            AddClone(injected, catCollarDonor, "ext_acCatBreastCollar_3DTemplate", 0x3Au, 0x08u, 0x00003060u | 0x0300u);
+            AddClone(injected, catBodyDonor, "ext_acCatPetBody_3DTemplate", 0x2Fu, 0x08u, 0x00003060u | 0x0300u);
+            AddClone(injected, catCollarDonor, "ext_acCatCollar_3DTemplate", 0x33u, 0x08u, 0x00003060u | 0x0300u);
+
+            AddClone(injected, horseBodyDonor, "ext_ahHorsePetBody_3DTemplate", 0x2Fu, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseSaddleEnglish, "ext_ahHorseBlanket_3DTemplate", 0x39u, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseBlanket2D, "ext_ahHorseBlanket_2DOverlay_Template", 0x39u, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseBreastCollar, "ext_ahHorseBreastCollar_3DTemplate", 0x3Au, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseBridleEnglish, "ext_ahHorseBridle_English_3DTemplate", 0x33u, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseBridleWestern, "ext_ahHorseBridle_Western_3DTemplate", 0x33u, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, foalHalter, "ext_chFoalHalter_3DTemplate", 0x33u, 0x08u, 0x00003004u | 0x0200u);
+            AddClone(injected, horseSaddleEnglish, "ext_ahHorseSaddle_English_3DTemplate", 0x34u, 0x08u, 0x00003060u | 0x0200u);
+            AddClone(injected, horseSaddleWestern, "ext_ahHorseSaddle_Western_3DTemplate", 0x34u, 0x08u, 0x00003060u | 0x0200u);
 
             for (int i = injected.Count - 1; i >= 0; i--)
             {
@@ -649,9 +798,11 @@ namespace TSRWCASExtensions
                 new SlotOption("★ WeddingRing (0x0F / 15)", CASP.ClothingType.WeddingRing, CASP.Type.Accessories),
                 new SlotOption("★ LeftGarter (0x24 / 36)", CASP.ClothingType.LeftGarter, CASP.Type.Accessories),
                 new SlotOption("★ RightGarter (0x25 / 37)", CASP.ClothingType.RightGarter, CASP.Type.Accessories),
-                new SlotOption("★ PetBlanket (0x39 / 57)", CASP.ClothingType.PetBlanket, CASP.Type.Accessories),
-                new SlotOption("★ PetBreastCollar (0x3A / 58)", CASP.ClothingType.PetBreastCollar, CASP.Type.Accessories),
+                new SlotOption("★ PetBlanket (0x39 / 57)", CASP.ClothingType.PetBlanket, CASP.Type.Body),
+                new SlotOption("★ PetBreastCollar (0x3A / 58)", CASP.ClothingType.PetBreastCollar, CASP.Type.Body),
                 new SlotOption("★ PetBody (0x2F / 47)", CASP.ClothingType.PetBody, CASP.Type.Body),
+                new SlotOption("PetBridle / Collar (0x33 / 51)", CASP.ClothingType.PetBridle, CASP.Type.Body),
+                new SlotOption("PetSaddle (0x34 / 52)", CASP.ClothingType.PetSaddle, CASP.Type.Body),
                 new SlotOption("Glasses (0x0C / 12)", CASP.ClothingType.Glasses, CASP.Type.Accessories),
                 new SlotOption("Earrings (0x0B / 11)", CASP.ClothingType.Earrings, CASP.Type.Accessories),
                 new SlotOption("LeftEarring (0x1E / 30)", CASP.ClothingType.LeftEarring, CASP.Type.Accessories),
