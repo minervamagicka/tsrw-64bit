@@ -301,44 +301,40 @@ namespace TSRWCASExtensions
                 root.Nodes.Add(extHuman);
 
                 TreeNode extPets = new TreeNode("★ Pet Slots");
-                extPets.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u, 0x34u }, 0u, 0u, 0);
+                extPets.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0u, 0);
 
                 TreeNode petDog = new TreeNode("★ Large Dog Slots");
-                petDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x400u, 0);
+                petDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0x400u, 0);
                 AddFilterNode(petDog, "★ Large Dog Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x400u, 0);
                 AddFilterNode(petDog, "★ Large Dog BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x400u, 0);
                 AddFilterNode(petDog, "★ Large Dog PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x400u, 0);
-                AddFilterNode(petDog, "Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x400u, 0);
                 extPets.Nodes.Add(petDog);
 
                 TreeNode petLittleDog = new TreeNode("★ Little Dog Slots");
-                petLittleDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x500u, 0);
+                petLittleDog.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0x500u, 0);
                 AddFilterNode(petLittleDog, "★ Little Dog Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x500u, 0);
                 AddFilterNode(petLittleDog, "★ Little Dog BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x500u, 0);
                 AddFilterNode(petLittleDog, "★ Little Dog PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x500u, 0);
-                AddFilterNode(petLittleDog, "Little Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x500u, 0);
                 extPets.Nodes.Add(petLittleDog);
 
                 TreeNode petCat = new TreeNode("★ Cat Slots");
-                petCat.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu, 0x33u }, 0u, 0x300u, 0);
+                petCat.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x2Fu }, 0u, 0x300u, 0);
                 AddFilterNode(petCat, "★ Cat Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x300u, 0);
                 AddFilterNode(petCat, "★ Cat BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x300u, 0);
                 AddFilterNode(petCat, "★ Cat PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x300u, 0);
-                AddFilterNode(petCat, "Cat Collar (0x33)", new uint[] { 0x33u }, 0u, 0x300u, 0);
                 extPets.Nodes.Add(petCat);
 
                 TreeNode petHorse = new TreeNode("★ Horse Slots");
-                petHorse.Tag = new WizardSlotFilter(new uint[] { 0x2Fu, 0x39u, 0x3Au, 0x33u, 0x34u }, 0u, 0x200u, 0);
+                petHorse.Tag = new WizardSlotFilter(new uint[] { 0x2Fu }, 0u, 0x200u, 0);
                 AddFilterNode(petHorse, "★ Horse PetBody Mesh (0x2F)", new uint[] { 0x2Fu }, 0u, 0x200u, 0);
-                AddFilterNode(petHorse, "Horse Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x200u, 0);
-                AddFilterNode(petHorse, "Horse BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x200u, 0);
-                AddFilterNode(petHorse, "Horse Bridle / Halter (0x33)", new uint[] { 0x33u }, 0u, 0x200u, 0);
-                AddFilterNode(petHorse, "Horse Saddle (0x34)", new uint[] { 0x34u }, 0u, 0x200u, 0);
                 extPets.Nodes.Add(petHorse);
 
                 root.Nodes.Add(extPets);
 
-                TreeNode stdHuman = new TreeNode("Vanilla Accessory Slots");
+                TreeNode stdAccRoot = new TreeNode("Vanilla Accessory Slots");
+                stdAccRoot.Tag = new WizardSlotFilter(null, 0u, 0u, 0);
+
+                TreeNode stdHuman = new TreeNode("Human Slots");
                 stdHuman.Tag = new WizardSlotFilter(new uint[] { 0x0Cu, 0x0Bu, 0x1Eu, 0x1Fu, 0x09u, 0x0Du, 0x20u, 0x0Eu, 0x18u, 0x19u, 0x24u, 0x25u, 0x23u, 0x26u }, 0x10u, 0x100u, 0);
                 AddFilterNode(stdHuman, "Glasses (0x0C)", new uint[] { 0x0Cu }, 0x10u, 0x100u, 0);
                 AddFilterNode(stdHuman, "Earrings (Paired) (0x0B)", new uint[] { 0x0Bu }, 0x10u, 0x100u, 0);
@@ -352,7 +348,24 @@ namespace TSRWCASExtensions
                 AddFilterNode(stdHuman, "Birth Mark (0x26)", new uint[] { 0x26u }, 0x10u, 0x100u, 0);
                 AddFilterNode(stdHuman, "Left Garter (0x24)", new uint[] { 0x24u }, 0x10u, 0x100u, 0);
                 AddFilterNode(stdHuman, "Right Garter (0x25)", new uint[] { 0x25u }, 0x10u, 0x100u, 0);
-                root.Nodes.Add(stdHuman);
+                stdAccRoot.Nodes.Add(stdHuman);
+
+                TreeNode stdPets = new TreeNode("Pet Slots");
+                stdPets.Tag = new WizardSlotFilter(new uint[] { 0x33u, 0x34u, 0x39u, 0x3Au }, 0u, 0u, 0);
+                AddFilterNode(stdPets, "Large Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x400u, 0);
+                AddFilterNode(stdPets, "Little Dog Collar (0x33)", new uint[] { 0x33u }, 0u, 0x500u, 0);
+                AddFilterNode(stdPets, "Cat Collar (0x33)", new uint[] { 0x33u }, 0u, 0x300u, 0);
+
+                TreeNode stdHorse = new TreeNode("Horse Slots");
+                stdHorse.Tag = new WizardSlotFilter(new uint[] { 0x39u, 0x3Au, 0x33u, 0x34u }, 0u, 0x200u, 0);
+                AddFilterNode(stdHorse, "Horse Blanket (0x39)", new uint[] { 0x39u }, 0u, 0x200u, 0);
+                AddFilterNode(stdHorse, "Horse BreastCollar (0x3A)", new uint[] { 0x3Au }, 0u, 0x200u, 0);
+                AddFilterNode(stdHorse, "Horse Bridle / Halter (0x33)", new uint[] { 0x33u }, 0u, 0x200u, 0);
+                AddFilterNode(stdHorse, "Horse Saddle (0x34)", new uint[] { 0x34u }, 0u, 0x200u, 0);
+                stdPets.Nodes.Add(stdHorse);
+
+                stdAccRoot.Nodes.Add(stdPets);
+                root.Nodes.Add(stdAccRoot);
 
                 tv.Nodes.Insert(0, root);
                 root.Expand();
