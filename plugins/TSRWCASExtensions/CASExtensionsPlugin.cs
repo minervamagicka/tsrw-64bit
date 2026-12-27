@@ -298,8 +298,6 @@ namespace TSRWCASExtensions
                 extHuman.Tag = new WizardSlotFilter(new uint[] { 0x0Au, 0x0Fu, 0x24u, 0x25u, 0x23u, 0x26u }, 0x10u, 0x100u, 0);
                 AddFilterNode(extHuman, "★ Nose Ring (0x0A)", new uint[] { 0x0Au }, 0x10u, 0x100u, 0);
                 AddFilterNode(extHuman, "★ Engagement Ring (0x0F)", new uint[] { 0x0Fu }, 0x10u, 0x100u, 0);
-                AddFilterNode(extHuman, "★ Left Garter (0x24)", new uint[] { 0x24u }, 0x10u, 0x100u, 0);
-                AddFilterNode(extHuman, "★ Right Garter (0x25)", new uint[] { 0x25u }, 0x10u, 0x100u, 0);
                 root.Nodes.Add(extHuman);
 
                 TreeNode extPets = new TreeNode("★ Pet Slots");
@@ -352,6 +350,8 @@ namespace TSRWCASExtensions
                 AddFilterNode(stdHuman, "Socks / Stockings (0x19)", new uint[] { 0x19u }, 0x10u, 0x100u, 0);
                 AddFilterNode(extHuman, "Dental / Fangs (0x23)", new uint[] { 0x23u }, 0x10u, 0x100u, 0);
                 AddFilterNode(extHuman, "Birth Mark (0x26)", new uint[] { 0x26u }, 0x10u, 0x100u, 0);
+                AddFilterNode(extHuman, "Left Garter (0x24)", new uint[] { 0x24u }, 0x10u, 0x100u, 0);
+                AddFilterNode(extHuman, "Right Garter (0x25)", new uint[] { 0x25u }, 0x10u, 0x100u, 0);
                 root.Nodes.Add(stdHuman);
 
                 tv.Nodes.Insert(0, root);
