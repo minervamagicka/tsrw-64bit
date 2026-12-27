@@ -365,11 +365,14 @@ namespace TSRWCASExtensions
                 stdPets.Nodes.Add(stdHorse);
 
                 stdAccRoot.Nodes.Add(stdPets);
-                root.Nodes.Add(stdAccRoot);
+            //    root.Nodes.Add(stdAccRoot);
 
+                tv.Nodes.Insert(0, stdAccRoot);
                 tv.Nodes.Insert(0, root);
                 root.Expand();
-                extHuman.Expand();
+            //    extHuman.Expand();
+                extPets.Expand();
+                stdAccRoot.Expand();
             }
             else if (isMakeupPage)
             {
@@ -400,12 +403,12 @@ namespace TSRWCASExtensions
                 AddFilterNode(stdMakeup, "Costume Makeup (0x15)", new uint[] { 0x15u }, 0x04u, 0x100u, 1);
                 AddFilterNode(stdMakeup, "Eyebrows (0x16)", new uint[] { 0x16u }, 0x04u, 0x100u, 1);
                 AddFilterNode(stdMakeup, "Moles / Freckles / Weathering (0x1B / 0x1C / 0x1D)", new uint[] { 0x1Bu, 0x1Cu, 0x1Du }, 0x04u, 0x100u, 1);
-                root.Nodes.Add(stdMakeup);
+            //    root.Nodes.Add(stdMakeup);
 
                 tv.Nodes.Insert(0, root);
+                tv.Nodes.Insert(0, stdMakeup);
                 root.Expand();
-                extMakeup2D.Expand();
-                extMakeup3D.Expand();
+            //    stdMakeup.Expand();
             }
 
             IntPtr handle = wizForm.Handle;
